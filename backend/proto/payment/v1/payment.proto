@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package payment.v1;
+
+option go_package = "github.com/bookmyshow/backend/gen/payment/v1;paymentv1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+message Payment {
+  int64                    id          = 1;
+  int64                    booking_id  = 2;
+  double                   amount      = 3;
+  string                   status      = 4;
+  string                   gateway_ref = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+message InitiatePaymentRequest {
+  int64 booking_id = 1;
+}
+
+message InitiatePaymentResponse {
+  Payment payment     = 1;
+  string  payment_url = 2;
+}
+
+message PaymentCallbackRequest {
+  string gateway_ref     = 1;
+  string status          = 2;
+  string transaction_id  = 3;
+}
+
+message PaymentCallbackResponse {
+  bool success = 1;
+}
+
+message GetPaymentStatusRequest {
+  int64 booking_id = 1;
+}
+
+message GetPaymentStatusResponse {
+  Payment payment = 1;
+}
+
+service PaymentService {
+  rpc InitiatePayment(InitiatePaymentRequest) returns (InitiatePaymentResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/payments/initiate"
+      body: "*"
+    };
+  }
+
+  rpc PaymentCallback(PaymentCallbackRequest) returns (PaymentCallbackResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/payments/callback"
+      body: "*"
+    };
+  }
+
+  rpc GetPaymentStatus(GetPaymentStatusRequest) returns (GetPaymentStatusResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/payments/{booking_id}/status"
+    };
+  }
+}

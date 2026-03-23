@@ -1,0 +1,26 @@
+# Secrets & config
+backend/config.yaml
+frontend/.env
+
+# Go build artifacts
+backend/bin/
+backend/tmp/
+
+# Proto generated code (can be regenerated with buf)
+# Uncomment if you prefer not to commit generated code:
+# backend/gen/
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.pnpm-store/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

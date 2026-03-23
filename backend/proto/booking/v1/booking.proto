@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package booking.v1;
+
+option go_package = "github.com/bookmyshow/backend/gen/booking/v1;bookingv1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+message BookingSeat {
+  int64  seat_id     = 1;
+  string row_label   = 2;
+  int32  seat_number = 3;
+  string seat_type   = 4;
+  double price       = 5;
+}
+
+message BookingPayment {
+  int64                    id          = 1;
+  int64                    booking_id  = 2;
+  double                   amount      = 3;
+  string                   status      = 4;
+  string                   gateway_ref = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+message BookingShowtime {
+  int64                    id         = 1;
+  string                   movie_title = 2;
+  string                   screen_name = 3;
+  string                   theatre_name = 4;
+  google.protobuf.Timestamp start_time = 5;
+  google.protobuf.Timestamp end_time   = 6;
+}
+
+message Booking {
+  int64                    id           = 1;
+  int64                    user_id      = 2;
+  BookingShowtime          showtime     = 3;
+  repeated BookingSeat     seats        = 4;
+  double                   total_amount = 5;
+  string                   status       = 6;
+  string                   booking_ref  = 7;
+  BookingPayment           payment      = 8;
+  google.protobuf.Timestamp created_at  = 9;
+}
+
+message CreateBookingRequest {
+  int64          showtime_id = 1;
+  repeated int64 seat_ids    = 2;
+}
+
+message CreateBookingResponse {
+  Booking booking = 1;
+}
+
+message GetBookingRequest {
+  int64 id = 1;
+}
+
+message GetBookingResponse {
+  Booking booking = 1;
+}
+
+message ListUserBookingsRequest {
+  int32 page      = 1;
+  int32 page_size = 2;
+}
+
+message ListUserBookingsResponse {
+  repeated Booking bookings    = 1;
+  int32            total_count = 2;
+}
+
+message CancelBookingRequest {
+  int64 id = 1;
+}
+
+message CancelBookingResponse {
+  Booking booking = 1;
+}
+
+service BookingService {
+  rpc CreateBooking(CreateBookingRequest) returns (CreateBookingResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/bookings"
+      body: "*"
+    };
+  }
+
+  rpc GetBooking(GetBookingRequest) returns (GetBookingResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/bookings/{id}"
+    };
+  }
+
+  rpc ListUserBookings(ListUserBookingsRequest) returns (ListUserBookingsResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/bookings"
+    };
+  }
+
+  rpc CancelBooking(CancelBookingRequest) returns (CancelBookingResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/bookings/{id}/cancel"
+      body: "*"
+    };
+  }
+}

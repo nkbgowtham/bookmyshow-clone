@@ -1,0 +1,127 @@
+syntax = "proto3";
+
+package showtime.v1;
+
+option go_package = "github.com/bookmyshow/backend/gen/showtime/v1;showtimev1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+message ShowtimeMovieImage {
+  int64  id            = 1;
+  string url           = 2;
+  string image_type    = 3;
+  int32  display_order = 4;
+}
+
+message ShowtimeMovie {
+  int64                      id               = 1;
+  string                     title            = 2;
+  int32                      duration_minutes = 3;
+  double                     rating           = 4;
+  repeated ShowtimeMovieImage images          = 5;
+}
+
+message ShowtimeScreen {
+  int64  id         = 1;
+  string name       = 2;
+  int64  theatre_id = 3;
+}
+
+message ShowtimeTheatre {
+  int64  id   = 1;
+  string name = 2;
+}
+
+message ShowtimeLanguage {
+  int64  id   = 1;
+  string name = 2;
+  string code = 3;
+}
+
+message Showtime {
+  int64                    id         = 1;
+  ShowtimeMovie            movie      = 2;
+  ShowtimeScreen           screen     = 3;
+  ShowtimeTheatre          theatre    = 4;
+  ShowtimeLanguage         language   = 5;
+  google.protobuf.Timestamp start_time = 6;
+  google.protobuf.Timestamp end_time   = 7;
+  double                   base_price = 8;
+  bool                     is_active  = 9;
+  google.protobuf.Timestamp created_at = 10;
+}
+
+message ListShowtimesRequest {
+  int64  movie_id   = 1;
+  int64  city_id    = 2;
+  int64  language_id = 3;
+  string date       = 4;
+  int64  theatre_id = 5;
+  int32  page       = 6;
+  int32  page_size  = 7;
+}
+
+message ListShowtimesResponse {
+  repeated Showtime showtimes   = 1;
+  int32             total_count = 2;
+}
+
+message GetShowtimeRequest {
+  int64 id = 1;
+}
+
+message GetShowtimeResponse {
+  Showtime showtime = 1;
+}
+
+message CreateShowtimeRequest {
+  int64                    movie_id    = 1;
+  int64                    screen_id   = 2;
+  int64                    language_id = 3;
+  google.protobuf.Timestamp start_time = 4;
+  double                   base_price  = 5;
+}
+
+message CreateShowtimeResponse {
+  Showtime showtime = 1;
+}
+
+message UpdateShowtimeRequest {
+  int64                    id         = 1;
+  google.protobuf.Timestamp start_time = 2;
+  double                   base_price = 3;
+  bool                     is_active  = 4;
+}
+
+message UpdateShowtimeResponse {
+  Showtime showtime = 1;
+}
+
+service ShowtimeService {
+  rpc ListShowtimes(ListShowtimesRequest) returns (ListShowtimesResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/showtimes"
+    };
+  }
+
+  rpc GetShowtime(GetShowtimeRequest) returns (GetShowtimeResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/showtimes/{id}"
+    };
+  }
+
+  rpc CreateShowtime(CreateShowtimeRequest) returns (CreateShowtimeResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/showtimes"
+      body: "*"
+    };
+  }
+
+  rpc UpdateShowtime(UpdateShowtimeRequest) returns (UpdateShowtimeResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/showtimes/{id}"
+      body: "*"
+    };
+  }
+}

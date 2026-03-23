@@ -1,0 +1,181 @@
+syntax = "proto3";
+
+package movie.v1;
+
+option go_package = "github.com/bookmyshow/backend/gen/movie/v1;moviev1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+message Language {
+  int64  id   = 1;
+  string name = 2;
+  string code = 3;
+}
+
+message Genre {
+  int64  id   = 1;
+  string name = 2;
+}
+
+message MovieImage {
+  int64  id            = 1;
+  string url           = 2;
+  string image_type    = 3;
+  int32  display_order = 4;
+}
+
+message Movie {
+  int64                    id               = 1;
+  string                   title            = 2;
+  string                   description      = 3;
+  int32                    duration_minutes = 4;
+  string                   release_date     = 5;
+  double                   rating           = 6;
+  repeated Language        languages        = 7;
+  repeated MovieImage      images           = 8;
+  repeated Genre           genres           = 9;
+  bool                     is_active        = 10;
+  google.protobuf.Timestamp created_at      = 11;
+  google.protobuf.Timestamp updated_at      = 12;
+}
+
+message ListMoviesRequest {
+  int64 city_id     = 1;
+  int64 language_id = 2;
+  int64 genre_id    = 3;
+  int32 page        = 4;
+  int32 page_size   = 5;
+}
+
+message ListMoviesResponse {
+  repeated Movie movies      = 1;
+  int32          total_count = 2;
+  int32          page        = 3;
+  int32          page_size   = 4;
+}
+
+message GetMovieRequest {
+  int64 id = 1;
+}
+
+message GetMovieResponse {
+  Movie movie = 1;
+}
+
+message SearchMoviesRequest {
+  string query     = 1;
+  int32  page      = 2;
+  int32  page_size = 3;
+}
+
+message SearchMoviesResponse {
+  repeated Movie movies      = 1;
+  int32          total_count = 2;
+}
+
+message CreateMovieRequest {
+  string         title            = 1;
+  string         description      = 2;
+  int32          duration_minutes = 3;
+  string         release_date     = 4;
+  double         rating           = 5;
+  repeated int64 language_ids     = 6;
+  repeated int64 genre_ids        = 7;
+}
+
+message CreateMovieResponse {
+  Movie movie = 1;
+}
+
+message UpdateMovieRequest {
+  int64          id               = 1;
+  string         title            = 2;
+  string         description      = 3;
+  int32          duration_minutes = 4;
+  string         release_date     = 5;
+  double         rating           = 6;
+  repeated int64 language_ids     = 7;
+  repeated int64 genre_ids        = 8;
+}
+
+message UpdateMovieResponse {
+  Movie movie = 1;
+}
+
+message DeleteMovieRequest {
+  int64 id = 1;
+}
+
+message DeleteMovieResponse {}
+
+message AddMovieImageRequest {
+  int64  movie_id      = 1;
+  string url           = 2;
+  string image_type    = 3;
+  int32  display_order = 4;
+}
+
+message AddMovieImageResponse {
+  MovieImage image = 1;
+}
+
+message DeleteMovieImageRequest {
+  int64 movie_id = 1;
+  int64 image_id = 2;
+}
+
+message DeleteMovieImageResponse {}
+
+service MovieService {
+  rpc ListMovies(ListMoviesRequest) returns (ListMoviesResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/movies"
+    };
+  }
+
+  rpc GetMovie(GetMovieRequest) returns (GetMovieResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/movies/{id}"
+    };
+  }
+
+  rpc SearchMovies(SearchMoviesRequest) returns (SearchMoviesResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/movies/search"
+    };
+  }
+
+  rpc CreateMovie(CreateMovieRequest) returns (CreateMovieResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/movies"
+      body: "*"
+    };
+  }
+
+  rpc UpdateMovie(UpdateMovieRequest) returns (UpdateMovieResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/movies/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DeleteMovie(DeleteMovieRequest) returns (DeleteMovieResponse) {
+    option (google.api.http) = {
+      delete: "/api/v1/movies/{id}"
+    };
+  }
+
+  rpc AddMovieImage(AddMovieImageRequest) returns (AddMovieImageResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/movies/{movie_id}/images"
+      body: "*"
+    };
+  }
+
+  rpc DeleteMovieImage(DeleteMovieImageRequest) returns (DeleteMovieImageResponse) {
+    option (google.api.http) = {
+      delete: "/api/v1/movies/{movie_id}/images/{image_id}"
+    };
+  }
+}

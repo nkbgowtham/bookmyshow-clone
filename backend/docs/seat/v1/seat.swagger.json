@@ -1,0 +1,285 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "seat/v1/seat.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "SeatService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/v1/seats/lock": {
+      "post": {
+        "operationId": "SeatService_LockSeats",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1LockSeatsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1LockSeatsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "SeatService"
+        ]
+      }
+    },
+    "/api/v1/seats/unlock": {
+      "post": {
+        "operationId": "SeatService_UnlockSeats",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UnlockSeatsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UnlockSeatsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "SeatService"
+        ]
+      }
+    },
+    "/api/v1/showtimes/{showtimeId}/seats": {
+      "get": {
+        "operationId": "SeatService_GetSeatMap",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetSeatMapResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "showtimeId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "SeatService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1GetSeatMapResponse": {
+      "type": "object",
+      "properties": {
+        "showtimeId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "screenName": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SeatRow"
+          }
+        }
+      }
+    },
+    "v1LockSeatsRequest": {
+      "type": "object",
+      "properties": {
+        "showtimeId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "seatIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          }
+        }
+      }
+    },
+    "v1LockSeatsResponse": {
+      "type": "object",
+      "properties": {
+        "lockId": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lockedSeats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SeatInfo"
+          }
+        }
+      }
+    },
+    "v1SeatInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "rowLabel": {
+          "type": "string"
+        },
+        "seatNumber": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "seatType": {
+          "$ref": "#/definitions/v1SeatType"
+        },
+        "status": {
+          "$ref": "#/definitions/v1SeatStatus"
+        },
+        "price": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "v1SeatRow": {
+      "type": "object",
+      "properties": {
+        "rowLabel": {
+          "type": "string"
+        },
+        "seats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SeatInfo"
+          }
+        }
+      }
+    },
+    "v1SeatStatus": {
+      "type": "string",
+      "enum": [
+        "SEAT_STATUS_UNSPECIFIED",
+        "SEAT_STATUS_AVAILABLE",
+        "SEAT_STATUS_LOCKED",
+        "SEAT_STATUS_BOOKED"
+      ],
+      "default": "SEAT_STATUS_UNSPECIFIED"
+    },
+    "v1SeatType": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "name": {
+          "type": "string"
+        },
+        "priceMultiplier": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "v1UnlockSeatsRequest": {
+      "type": "object",
+      "properties": {
+        "showtimeId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "seatIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          }
+        }
+      }
+    },
+    "v1UnlockSeatsResponse": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+server:
+  grpc_port: 9090
+  http_port: 8080
+  metrics_port: 9091
+  env: development
+
+database:
+  dsn: "DB_USER:DB_PASSWORD@tcp(localhost:3306)/bookmyshow?charset=utf8mb4&parseTime=True&loc=Local"
+  max_open_conns: 25
+  max_idle_conns: 10
+  conn_max_lifetime_minutes: 5
+
+jwt:
+  secret: "YOUR_JWT_SECRET_HERE"
+  access_token_ttl_minutes: 15
+  refresh_token_ttl_days: 7
+
+cors:
+  allowed_origins:
+    - "http://localhost:5173"
+
+seat_lock:
+  ttl_minutes: 15
+  cleanup_interval_seconds: 60
+
+log:
+  level: debug

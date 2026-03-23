@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package seat.v1;
+
+option go_package = "github.com/bookmyshow/backend/gen/seat/v1;seatv1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+enum SeatStatus {
+  SEAT_STATUS_UNSPECIFIED = 0;
+  SEAT_STATUS_AVAILABLE   = 1;
+  SEAT_STATUS_LOCKED      = 2;
+  SEAT_STATUS_BOOKED      = 3;
+}
+
+message SeatType {
+  int64  id               = 1;
+  string name             = 2;
+  double price_multiplier = 3;
+}
+
+message SeatInfo {
+  int64      id          = 1;
+  string     row_label   = 2;
+  int32      seat_number = 3;
+  SeatType   seat_type   = 4;
+  SeatStatus status      = 5;
+  double     price       = 6;
+}
+
+message SeatRow {
+  string            row_label = 1;
+  repeated SeatInfo seats     = 2;
+}
+
+message GetSeatMapRequest {
+  int64 showtime_id = 1;
+}
+
+message GetSeatMapResponse {
+  int64            showtime_id = 1;
+  string           screen_name = 2;
+  repeated SeatRow rows        = 3;
+}
+
+message LockSeatsRequest {
+  int64          showtime_id = 1;
+  repeated int64 seat_ids    = 2;
+}
+
+message LockSeatsResponse {
+  string                    lock_id      = 1;
+  google.protobuf.Timestamp expires_at   = 2;
+  repeated SeatInfo         locked_seats = 3;
+}
+
+message UnlockSeatsRequest {
+  int64          showtime_id = 1;
+  repeated int64 seat_ids    = 2;
+}
+
+message UnlockSeatsResponse {}
+
+service SeatService {
+  rpc GetSeatMap(GetSeatMapRequest) returns (GetSeatMapResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/showtimes/{showtime_id}/seats"
+    };
+  }
+
+  rpc LockSeats(LockSeatsRequest) returns (LockSeatsResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/seats/lock"
+      body: "*"
+    };
+  }
+
+  rpc UnlockSeats(UnlockSeatsRequest) returns (UnlockSeatsResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/seats/unlock"
+      body: "*"
+    };
+  }
+}

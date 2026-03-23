@@ -1,0 +1,169 @@
+syntax = "proto3";
+
+package theatre.v1;
+
+option go_package = "github.com/bookmyshow/backend/gen/theatre/v1;theatrev1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+message City {
+  int64  id    = 1;
+  string name  = 2;
+  string state = 3;
+}
+
+message SeatTemplate {
+  int64                    id            = 1;
+  string                   name          = 2;
+  int32                    total_seats   = 3;
+  string                   layout_config = 4;
+  google.protobuf.Timestamp created_at   = 5;
+}
+
+message Screen {
+  int64                    id               = 1;
+  int64                    theatre_id       = 2;
+  string                   name             = 3;
+  int64                    seat_template_id = 4;
+  int32                    total_seats      = 5;
+  google.protobuf.Timestamp created_at      = 6;
+}
+
+message Theatre {
+  int64                    id         = 1;
+  string                   name       = 2;
+  City                     city       = 3;
+  string                   address    = 4;
+  bool                     is_active  = 5;
+  repeated Screen          screens    = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+message ListTheatresRequest {
+  int64 city_id   = 1;
+  int32 page      = 2;
+  int32 page_size = 3;
+}
+
+message ListTheatresResponse {
+  repeated Theatre theatres    = 1;
+  int32            total_count = 2;
+}
+
+message GetTheatreRequest {
+  int64 id = 1;
+}
+
+message GetTheatreResponse {
+  Theatre theatre = 1;
+}
+
+message CreateTheatreRequest {
+  string name    = 1;
+  int64  city_id = 2;
+  string address = 3;
+}
+
+message CreateTheatreResponse {
+  Theatre theatre = 1;
+}
+
+message UpdateTheatreRequest {
+  int64  id        = 1;
+  string name      = 2;
+  int64  city_id   = 3;
+  string address   = 4;
+  bool   is_active = 5;
+}
+
+message UpdateTheatreResponse {
+  Theatre theatre = 1;
+}
+
+message ListScreensRequest {
+  int64 theatre_id = 1;
+}
+
+message ListScreensResponse {
+  repeated Screen screens = 1;
+}
+
+message CreateScreenRequest {
+  int64  theatre_id       = 1;
+  string name             = 2;
+  int64  seat_template_id = 3;
+}
+
+message CreateScreenResponse {
+  Screen screen = 1;
+}
+
+message CreateSeatTemplateRequest {
+  string name          = 1;
+  string layout_config = 2;
+}
+
+message CreateSeatTemplateResponse {
+  SeatTemplate template = 1;
+}
+
+message ListSeatTemplatesRequest {}
+
+message ListSeatTemplatesResponse {
+  repeated SeatTemplate templates = 1;
+}
+
+service TheatreService {
+  rpc ListTheatres(ListTheatresRequest) returns (ListTheatresResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/theatres"
+    };
+  }
+
+  rpc GetTheatre(GetTheatreRequest) returns (GetTheatreResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/theatres/{id}"
+    };
+  }
+
+  rpc CreateTheatre(CreateTheatreRequest) returns (CreateTheatreResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/theatres"
+      body: "*"
+    };
+  }
+
+  rpc UpdateTheatre(UpdateTheatreRequest) returns (UpdateTheatreResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/theatres/{id}"
+      body: "*"
+    };
+  }
+
+  rpc ListScreens(ListScreensRequest) returns (ListScreensResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/theatres/{theatre_id}/screens"
+    };
+  }
+
+  rpc CreateScreen(CreateScreenRequest) returns (CreateScreenResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/theatres/{theatre_id}/screens"
+      body: "*"
+    };
+  }
+
+  rpc CreateSeatTemplate(CreateSeatTemplateRequest) returns (CreateSeatTemplateResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/seat-templates"
+      body: "*"
+    };
+  }
+
+  rpc ListSeatTemplates(ListSeatTemplatesRequest) returns (ListSeatTemplatesResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/seat-templates"
+    };
+  }
+}
